@@ -48,7 +48,7 @@ exports.presets={
 "Frozen lake":["Infinite reverb, very high shimmer and a few long glass glints. Everything you play stays.","Play three notes, then stop. Bring Length back to about 10 s to empty it."],
 "Dark hall":["Large, dark 8 s hall without rain. It carries without shining.","Raise Rain to 30 % with Choir to give it life."],
 "Vocal plate":["Bright plate, long pre-delay and Duck at 65 %: the vocal stays in front, the reverb fills the breaths.","Set Duck while listening to the ends of phrases."],
-"Garage spring":["Amplifier spring, short and nervous.","Choose Drum hits on the bench and push Mix to 50 %."],
+"Garage spring":["Amplifier spring, short and nervous.","Put it on drums and push Mix to 50 %."],
 "Tight room":["Small half-second room. You do not hear it, you feel that the sound is somewhere.","Size at 0.50 for a cupboard, at 1.50 for a studio."],
 "Clockwork":["Plucked strings at 8 per second in a dry room. The reverb becomes a sequencer.","Change chords: the machine follows."],
 "Climbing harp":["A harp climbing through the chord you hold, on a plate.","Switch Pattern to Fall to send it back down."],
@@ -71,20 +71,20 @@ exports.recipes=[
 ["A pad from a single chord","Choir bloom",["Play the chord and let the reverb swell.","Click Freeze the tail at the peak.","Play on top: the pad holds, your playing stays dry. Click again to let it fade."]],
 ["An arpeggio without a sequencer","Climbing harp",["Hold two to four notes.","Set Rate: 8 per second gives sixteenth notes at 120 BPM, 6 at 90 BPM.","Lower Density if the arpeggio picks up too many notes."]],
 ["A reversed answer","Reverse memory",["Play a short phrase and stop.","Turn Gravity: Rise 100 reverses everything, Rise 50 every other glint on average.","Push Mix above 65 % to bring the answer forward."]],
-["Drums in a real room","Tight room",["Choose Drum hits on the bench or load your own loop.","Keep Length below 0.8 s and Low cut above 90 Hz.","For dirt: Rain at 40 %, Glint on Dust, Pattern on Clusters."]],
+["Drums in a real room","Tight room",["Put diamondRain on a drum track.","Keep Length below 0.8 s and Low cut above 90 Hz.","For dirt: Rain at 40 %, Glint on Dust, Pattern on Clusters."]],
 ["An endless drone","Sub ritual",["Push Length to Infinite.","Play one note, then another a fifth higher.","Turn Size very slowly: the whole mass slides."]],
 ["Rain that follows the harmony","Cut glass",["Lower Density to about 15 %: only the notes you play produce glints.","Set Height to +1.0 oct and Gravity to Still.","Lengthen Decay until the glints touch."]],
-["A texture on its own, for sampling","Water cave",["Set Mix to 100 %: the direct sound disappears.","Load any sound, even speech.","Change Glint while it plays: the source stays the same."]]];
+["A texture on its own, for sampling","Water cave",["Set Mix to 100 %: the direct sound disappears.","Feed it any sound, even speech.","Change Glint while it plays: the source stays the same."]]];
 exports.trouble=[
-["No sound","Click Play or a key: the browser waits for a gesture before it opens the audio. Then check the volume of the computer and of the tab."],
+["The plug-in is not in the list","Rescan the plug-ins. In Logic: settings, Plug-in Manager, select diamondRain, Reset & Rescan Selection. On Windows, check that the whole diamondRain.vst3 folder is in Common Files, VST3."],
+["A red line at the bottom of the panel","The panel met an error; the sound is not affected. The details are in Documents, TripperMusic, diamondRain, ui-errors.txt. Send that file to support."],
 ["I hear my sound but no effect","Bypass may be on. If not, look at Mix and Wet level."],
 ["No glints","Rain is at 0 % in the pure reverbs and in Init. Glints are born from the tail, so something has to play first. With Clusters, silences are normal."],
 ["Freeze holds nothing","It keeps the tail that is present when you click. Play first, click next."],
 ["My playing no longer enters the reverb","Freeze the tail is on. Click it again."],
 ["Turning Height changes nothing","The timbre has a limited register, especially Choir (110 to 700 Hz) and Fragment (one octave). Switch to Glass."],
-["The computer keyboard does not play","A list or a field still has the focus. Click a key of the on-screen keyboard, then carry on."],
-["Crackles or dropouts","Lower Rate or Decay and close other busy tabs. Spring needs more processing than the other Spaces."],
-["My presets are gone","They live in this browser, on this device. Private browsing or clearing the browser data removes them. Import your exported file again."],
+["Crackles or dropouts","Lower Rate or Decay and raise the buffer size of your music software. Spring needs more processing than the other Spaces."],
+["My presets are gone","Check the folder TripperMusic/diamondRain/Presets in Documents. In the browser page, they live in the browser: import your exported file again."],
+["The effect sounds twice","Mix is below 100 % on a send track, so the direct sound passes too. Set Mix to 100 %."],
 ["“That file is not a diamondRain preset file.”","The chosen file is not a diamondRain export."],
-["“This browser cannot read that sound file.”","Convert the sound to WAV or MP3."],
-["“The sound engine stopped.”","Reload the page. Export your presets first if you have never done so."]];
+["In the browser page: no sound","Click Play or a key first. If a message says the sound engine stopped, reload the page."]];

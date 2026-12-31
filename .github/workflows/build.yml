@@ -1,5 +1,9 @@
 name: Build plug-ins
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main]
@@ -98,6 +102,16 @@ jobs:
 
       - name: Host test (sound, every parameter, project state)
         run: ./plugin/build/HostTest_artefacts/Release/HostTest /Library/Audio/Plug-Ins/VST3/diamondRain.vst3
+
+      - name: Open the interface (screenshot, no page error)
+        run: ./plugin/build/HostTest_artefacts/Release/HostTest /Library/Audio/Plug-Ins/VST3/diamondRain.vst3 --editor "$PWD/interface.png"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: interface-mac
+          path: interface.png
+          if-no-files-found: ignore
 
       - name: auval (arm64)
         run: |

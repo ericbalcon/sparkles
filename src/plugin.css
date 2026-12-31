@@ -8,5 +8,5 @@ body{padding:0;height:100%}
 .keys,#play,#source,.file{display:none!important}
 .bench{margin-top:12px;grid-template-columns:auto minmax(0,1fr);grid-gap:0 16px}
 #msg{grid-column:auto;align-self:center}
-#zoom{width:104px}
+#zoom{width:122px}
 canvas,svg,img{-webkit-user-drag:none}

@@ -30,6 +30,40 @@ static double diff (const Buf& a, const Buf& b)
 { double d = 0, r = 0; for (int c = 0; c < 2; ++c) for (int i = 0; i < a.getNumSamples(); ++i) { const double x = a.getSample (c, i), y = b.getSample (c, i); d += (x - y) * (x - y); r += x * x; } return 10 * std::log10 ((d + 1e-20) / (r + 1e-20)); }
 static bool finite (const Buf& b) { for (int c = 0; c < 2; ++c) for (int i = 0; i < b.getNumSamples(); ++i) if (! std::isfinite (b.getSample (c, i)) || std::abs (b.getSample (c, i)) > 4) return false; return true; }
 
+// HostTest plugin.vst3 --editor capture.png : ouvre la façade pour de vrai, joue du son, photographie l'écran
+static int showEditor (juce::AudioPluginInstance& p, const juce::String& png)
+{
+    struct Player : juce::Thread
+    {
+        Player (juce::AudioPluginInstance& i) : Thread ("audio"), p (i) {}
+        void run() override
+        {
+            const auto in = input (48000 * 2); juce::MidiBuffer m; Buf b (2, 480);
+            for (int k = 0; ! threadShouldExit(); k = (k + 480) % 96000) { for (int c = 0; c < 2; ++c) b.copyFrom (c, 0, in, c, k, 480); p.processBlock (b, m); wait (10); }
+        }
+        juce::AudioPluginInstance& p;
+    } player (p);
+    p.setPlayConfigDetails (2, 2, 48000, 480); p.prepareToPlay (48000, 480); player.startThread();
+    juce::Process::makeForegroundProcess();
+    {
+        std::unique_ptr<juce::AudioProcessorEditor> ed (p.createEditorIfNeeded());
+        juce::DocumentWindow w ("diamondRain", juce::Colours::black, 0); w.setUsingNativeTitleBar (true);
+        w.setContentNonOwned (ed.get(), true); w.setTopLeftPosition (20, 40); w.setVisible (true); w.toFront (true);
+        std::cout << "fenetre " << ed->getWidth() << " x " << ed->getHeight() << std::endl;
+        juce::MessageManager::getInstance()->runDispatchLoopUntil (9000);
+       #if JUCE_MAC
+        std::system (("screencapture -x " + png).toRawUTF8());
+       #elif JUCE_LINUX
+        std::system (("import -window root " + png).toRawUTF8());
+       #endif
+        w.setVisible (false); w.clearContentComponent();
+    }
+    player.stopThread (2000);
+    const auto log = juce::File::getSpecialLocation (juce::File::userDocumentsDirectory).getChildFile ("TripperMusic/diamondRain/ui-errors.txt");
+    check (! log.existsAsFile(), "aucune erreur de la page"); if (log.existsAsFile()) std::cout << log.loadFileAsString() << std::endl;
+    return fails ? 1 : 0;
+}
+
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI gui;
@@ -39,6 +73,7 @@ int main (int argc, char** argv)
     check (types.size() == 1, "plugin trouve"); if (types.isEmpty()) return 1;
     auto make = [&] { juce::String e; auto p = fmt.createInstanceFromDescription (*types[0], 48000, 512, e); if (e.isNotEmpty()) std::cout << e << std::endl; return p; };
     auto p = make(); check (p != nullptr, "instance"); if (p == nullptr) return 1;
+    if (argc > 3 && juce::String (argv[2]) == "--editor") return showEditor (*p, argv[3]);
     std::cout << types[0]->manufacturerName << " / " << types[0]->name << " / " << types[0]->version << " / " << types[0]->category << std::endl;
 
     const auto in = input (48000 * 3);

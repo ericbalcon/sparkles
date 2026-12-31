@@ -1,7 +1,7 @@
 // Listes : space 0 Hall 1 Plate 2 Room 3 Spring 4 Bloom 5 Tape | glint 0 Glass 1 Bell 2 String 3 Air 4 Fragment 5 Water 6 Dust 7 Choir
 //          pattern 0 Scatter 1 Pulse 2 Clusters 3 Climb 4 Fall | shift 0 -12 1 +5 2 +7 3 +12 4 +19. height 1 = +3 octaves.
 var FACTORY={
- "Cut glass":{level:-0.5},
+ "Cut glass":{},
  "Dark hall":{length:8,tone:0.16,size:1.7,predelay:35,shimmer:0,rain:0,drift:.2,lowcut:45,mix:.45,level:1.5},
  "Vocal plate":{space:1,length:2.4,tone:0.95,predelay:70,shimmer:0,rain:0,duck:.65,lowcut:260,drift:.1,mix:.4,level:0.5},
  "Garage spring":{space:3,length:3.2,tone:0.4,shimmer:0,rain:0,lowcut:160,drift:.05,predelay:0,mix:.42,size:1.1,level:-3.5},

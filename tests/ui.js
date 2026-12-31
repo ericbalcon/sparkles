@@ -26,5 +26,5 @@ await sent();await pg.selectOption("#zoom","70");s=await sent();ok(s.some(x=>x[0
 for(const z of [.7,.85,1,1.25]){await pg.setViewportSize({width:Math.floor(1180*z),height:Math.floor(700*z)});await pg.waitForTimeout(120);const r=await pg.evaluate(()=>{const r=document.querySelector(".rack").getBoundingClientRect();return[Math.round(r.width),Math.round(r.height),innerWidth,innerHeight];});ok(Math.abs(r[0]-r[2])<=1&&Math.abs(r[1]-r[3])<=2,"taille "+z+" : "+r);}
 // import, export, suppression
 await pg.evaluate(()=>host("importData",{data:JSON.stringify({format:"diamondRain",presets:{Nuit:{mix:.3}}})}));s=await sent();ok(s.filter(x=>x[0]==="presetSave").length===1&&s.find(x=>x[0]==="presetSave")[1].name==="Nuit","import enregistre un seul fichier");
-await pg.evaluate(()=>[].find.call(document.querySelectorAll("button"),b=>b.textContent==="Export presets").click());s=await sent();ok(s.some(x=>x[0]==="exportPresets"&&/Nuit/.test(x[1].data)&&/Ma pluie/.test(x[1].data)),"export");
+await pg.evaluate(()=>[].find.call(document.querySelectorAll("button"),b=>b.textContent==="Export presets"&&b.offsetParent).click());s=await sent();ok(s.some(x=>x[0]==="exportPresets"&&/Nuit/.test(x[1].data)&&/Ma pluie/.test(x[1].data)),"export");
 ok(!errs.length,"aucune erreur "+errs.join(" | "));await b.close();console.log(bad?"ECHEC":"TOUT EST BON");process.exit(bad?1:0);})();
