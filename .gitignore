@@ -1,7 +1,8 @@
 out/
 plugin/build*/
 plugin/Resources/ui.html
-manual/out/
+manual/out/index.html
+manual/out/img/
 dist/
 *.wav
 .DS_Store
