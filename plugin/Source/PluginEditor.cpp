@@ -3,7 +3,7 @@
 
 namespace
 {
-constexpr int kBaseW = 1180, kBaseH = 780;
+constexpr int kBaseW = 1180, kBaseH = 700;
 const char* paramId (int i) { return i < dr::kNumParams ? drp::defs[i].id : "bypass"; }
 }
 

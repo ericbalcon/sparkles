@@ -213,9 +213,9 @@ P.forEach(function(p){
     if(e.shiftKey!==fine){fine=e.shiftKey;y0=e.clientY;t0=p.c.from(V[p.id]);}
     var t=Math.max(0,Math.min(1,t0+(y0-e.clientY)/(fine?1200:190)));if(p.id==="gravity"&&Math.abs(t-.5)<.015)t=.5;set(p.id,p.c.to(t));
   });
-  cv.addEventListener("lostpointercapture",end);
+  cv.addEventListener("lostpointercapture",function(){end();});
   cv.addEventListener("dblclick",function(){begin();set(p.id,p.def);end();});
-  var wt;cv.addEventListener("wheel",function(e){e.preventDefault();begin();set(p.id,p.c.to(Math.max(0,Math.min(1,p.c.from(V[p.id])-Math.sign(e.deltaY)*(e.shiftKey?.004:.02)))));clearTimeout(wt);wt=setTimeout(end,350);},{passive:false});
+  var wt;cv.addEventListener("wheel",function(e){e.preventDefault();begin();set(p.id,p.c.to(Math.max(0,Math.min(1,p.c.from(V[p.id])-Math.sign(e.deltaY)*(e.shiftKey?.004:.02)))));clearTimeout(wt);wt=setTimeout(function(){end();},350);},{passive:false});
   cv.addEventListener("keydown",function(e){
     var k={ArrowUp:.02,ArrowRight:.02,ArrowDown:-.02,ArrowLeft:-.02,PageUp:.1,PageDown:-.1}[e.key];if(!k)return;e.preventDefault();
     begin();set(p.id,p.c.to(Math.max(0,Math.min(1,p.c.from(V[p.id])+k))));end();
@@ -379,7 +379,7 @@ function wake(){if(!running&&(drops.length||meter.tail>1e-4)){running=true;reque
 function pad(e){var r=cv.getBoundingClientRect(),cl=function(v){return Math.max(0,Math.min(1,v));};var z=r.width/cv.clientWidth;set("rate",by.rate.c.to(cl((e.clientX-r.left-PL*z)/(r.width-(PL+12)*z))));set("height",cl(1-(e.clientY-r.top)/r.height));}
 cv.addEventListener("pointerdown",function(e){cv.setPointerCapture(e.pointerId);begin();pad(e);});
 cv.addEventListener("pointermove",function(e){if(cv.hasPointerCapture(e.pointerId))pad(e);});
-cv.addEventListener("lostpointercapture",end);
+cv.addEventListener("lostpointercapture",function(){end();});
 addEventListener("resize",size);if(window.ResizeObserver){var ro=new ResizeObserver(function(){if(cv.clientWidth!==W||cv.clientHeight!==H)size();});ro.observe(cv);}
 
 // ---------------------------------------------------------------- départ (garde les réglages lors d'une mise à jour de la page)

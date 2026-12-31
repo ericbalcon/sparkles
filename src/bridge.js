@@ -8,7 +8,9 @@
   sendP=function(id,v){
     if(quiet||!ready)return;
     if(inG&&!open[id]){open[id]=1;emit("gesture",{id:id,on:true});}
+    if(!inG)emit("gesture",{id:id,on:true});   // preset, undo : un geste complet par réglage
     emit("param",{id:id,t:by[id].c.from(v)});
+    if(!inG)emit("gesture",{id:id,on:false});
   };
   begin=function(){if(before===null)inG=true;begin0();};
   end=function(){if(inG){inG=false;for(var k in open)emit("gesture",{id:k,on:false});open={};}end0();};
