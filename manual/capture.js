@@ -20,6 +20,8 @@ await pg.evaluate(()=>{const B=document.getElementById("play").parentNode;for(co
 await pg.waitForTimeout(400);await shot("facade",await box(".rack"));await shot("bas",pad(await box(".bench .bar"),4));
 const R=await box(".rack"),pos={};for(const[k,s]of Object.entries({header:"header .bar",scene:".top .well",vu:"#vub",reverb:"#g0",rain:"#g1",output:"#g2",bench:".bench .bar"})){const r=await box(s);pos[k]=[(r.x-R.x)/R.width*100,(r.y-R.y)/R.height*100,r.width/R.width*100,r.height/R.height*100].map(v=>+v.toFixed(2));}
 fs.writeFileSync("manual/img/pos.json",JSON.stringify(pos));
+// chaque bouton, à sa valeur par défaut (Cut glass = réglages par défaut)
+for(const id of await pg.evaluate(()=>[...document.querySelectorAll(".knob canvas")].map(c=>c.id.slice(2)))){const r=await pg.locator("#k-"+id).boundingBox();await shot("k-"+id,pad(r,1));}
 await shot("vu",pad(await box("#vub"),6));
 await shot("reverb",await box("section:nth-of-type(1)"));await shot("rain",await box("section:nth-of-type(2)"));await shot("output",await box("section:nth-of-type(3)"));
 await shot("entete",pad(await box("header"),4));await shot("ecran",await box(".top .well"));
