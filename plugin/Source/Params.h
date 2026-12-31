@@ -22,7 +22,7 @@ inline const Def defs[dr::kNumParams] = {
     { "facets",   "Color",         false, 0, 1, .25f,       Pct,    nullptr },
     { "rain",     "Rain",          false, 0, 1, .6f,        Pct,    nullptr },
     { "width",    "Width",         false, 0, 1, 1,          Pct,    nullptr },
-    { "mix",      "Mix",           false, 0, 1, .4f,        Pct,    nullptr },
+    { "mix",      "Mix",           false, 0, 1, .25f,       Pct,    nullptr },
     { "freeze",   "Freeze",        false, 0, 1, 0,          Switch, nullptr },
     { "level",    "Wet level",     false, -24, 6, 0,        Db,     nullptr },
     { "lowcut",   "Low cut",       true,  20, 1000, 70,     Hz,     nullptr },

@@ -101,7 +101,9 @@ jobs:
           sleep 3
 
       - name: Host test (sound, every parameter, project state)
-        run: ./plugin/build/HostTest_artefacts/Release/HostTest /Library/Audio/Plug-Ins/VST3/diamondRain.vst3
+        run: |
+          ./plugin/build/HostTest_artefacts/Release/HostTest /Library/Audio/Plug-Ins/VST3/diamondRain.vst3
+          ./plugin/build/ExampleTest
 
       - name: Open the interface (screenshot, no page error)
         run: |
@@ -172,7 +174,9 @@ jobs:
 
       - name: Host test (sound, every parameter, project state)
         shell: bash
-        run: ./plugin/build/HostTest_artefacts/Release/HostTest.exe plugin/build/diamondRain_artefacts/Release/VST3/diamondRain.vst3
+        run: |
+          ./plugin/build/HostTest_artefacts/Release/HostTest.exe plugin/build/diamondRain_artefacts/Release/VST3/diamondRain.vst3
+          ./plugin/build/Release/ExampleTest.exe
 
       - name: pluginval strictness 5 (VST3)
         shell: pwsh

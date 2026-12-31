@@ -9,7 +9,7 @@ if(MSVC)
   set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()
 
-project(diamondRain VERSION 1.0.0 LANGUAGES C CXX)
+project(diamondRain VERSION 1.1.0 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 option(DIAMONDRAIN_HOST_TEST "Build the test host" OFF)
@@ -40,7 +40,8 @@ juce_add_plugin(diamondRain
   NEEDS_WEBVIEW2 TRUE
   COPY_PLUGIN_AFTER_BUILD FALSE)
 
-juce_add_binary_data(diamondRainUI SOURCES Resources/ui.html)
+file(GLOB DR_EXAMPLES CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/../src/examples/*.mp3)
+juce_add_binary_data(diamondRainUI SOURCES Resources/ui.html ${DR_EXAMPLES} ../src/examples/list.json)
 
 target_sources(diamondRain PRIVATE Source/PluginProcessor.cpp Source/PluginEditor.cpp)
 target_include_directories(diamondRain PRIVATE ../engine)
@@ -48,6 +49,7 @@ target_include_directories(diamondRain PRIVATE ../engine)
 target_compile_definitions(diamondRain PUBLIC
   JUCE_WEB_BROWSER=1
   JUCE_USE_CURL=0
+  JUCE_USE_MP3AUDIOFORMAT=1
   JUCE_VST3_CAN_REPLACE_VST2=0
   JUCE_USE_WIN_WEBVIEW2_WITH_STATIC_LINKING=1)
 
@@ -68,4 +70,11 @@ if(DIAMONDRAIN_HOST_TEST)
     target_compile_options(HostTest PRIVATE /utf-8)
   endif()
   target_link_libraries(HostTest PRIVATE juce::juce_audio_processors juce::juce_recommended_config_flags)
+  add_executable(ExampleTest ../tests/ExampleTest.cpp)
+  target_include_directories(ExampleTest PRIVATE $<TARGET_PROPERTY:diamondRain,INCLUDE_DIRECTORIES> Source)
+  target_compile_definitions(ExampleTest PRIVATE $<TARGET_PROPERTY:diamondRain,COMPILE_DEFINITIONS>)
+  if(MSVC)
+    target_compile_options(ExampleTest PRIVATE /utf-8)
+  endif()
+  target_link_libraries(ExampleTest PRIVATE diamondRain diamondRainUI)
 endif()

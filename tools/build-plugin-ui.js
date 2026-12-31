@@ -1,7 +1,7 @@
 // Page de la façade pour le plugin : même source que le navigateur, sans WebAssembly, polices embarquées, pont natif.
 const fs=require("fs"),r=f=>fs.readFileSync(f,"utf8"),b64=f=>fs.readFileSync(f).toString("base64");let p=r("src/index.html");
 const put=(k,v)=>{if(!p.includes(k))throw new Error("absent : "+k);p=p.replace(k,()=>v);};
-put("/*@@METAL@@*/",b64("src/assets/metal.jpg"));put("/*@@VU@@*/",r("src/vu.js"));put("/*@@PRESETS@@*/",r("src/presets.js"));put("/*@@WASM@@*/","");put("/*@@WORKLET@@*/","");put("/*@@BRIDGE@@*/",r("src/bridge.js"));
+put("/*@@METAL@@*/",b64("src/assets/metal.jpg"));put("/*@@VU@@*/",r("src/vu.js"));put("/*@@PRESETS@@*/",r("src/presets.js"));put("/*@@WASM@@*/","");put("/*@@EXLIST@@*/",JSON.stringify(JSON.parse(r("src/examples/list.json"))));put("/*@@EXDATA@@*/","{}");put("/*@@WORKLET@@*/","");put("/*@@BRIDGE@@*/",r("src/bridge.js"));
 const F=[["Michroma",400,"michroma-400"],["Barlow Semi Condensed",600,"barlowsemicondensed-600"],["Saira Semi Condensed",500,"sairasemicondensed-500"],["Saira Semi Condensed",600,"sairasemicondensed-600"],["Saira Semi Condensed",700,"sairasemicondensed-700"]];
 p=p.replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>/,()=>"<style>"+F.map(f=>`@font-face{font-family:"${f[0]}";font-weight:${f[1]};src:url(data:font/woff2;base64,${b64("src/assets/fonts/"+f[2]+".woff2")}) format("woff2")}`).join("\n")+"</style>");
 p=p.replace(/<meta name="claude:search"[^>]*>\n?/,"").replace(/^@media\(max-width.*\n/gm,"");

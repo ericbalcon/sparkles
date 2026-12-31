@@ -29,7 +29,7 @@ juce::WebBrowserComponent::Options DiamondRainEditor::makeOptions()
         .withNativeIntegrationEnabled()
         .withKeepPageLoadedWhenBrowserIsHidden()
         .withResourceProvider ([this] (const juce::String& url) { return getResource (url); });
-    for (auto* id : { "hello", "param", "gesture", "preset", "presetSave", "presetDelete", "exportPresets", "importPresets", "zoom", "uiError" })
+    for (auto* id : { "hello", "param", "gesture", "preset", "presetSave", "presetDelete", "exportPresets", "importPresets", "zoom", "example", "uiError" })
         o = o.withEventListener (id, [this, name = juce::String (id)] (const juce::var& v) { handle (name, v); });
     return o;
 }
@@ -55,6 +55,7 @@ DiamondRainEditor::DiamondRainEditor (DiamondRainProcessor& p)
 DiamondRainEditor::~DiamondRainEditor()
 {
     stopTimer();
+    proc.playExample ({}); // sans la façade, plus de bouton Stop
     ready = false;
     for (auto& id : gestures)
         if (auto* prm = proc.apvts.getParameter (id)) prm->endChangeGesture();
@@ -160,6 +161,7 @@ void DiamondRainEditor::handle (const juce::String& id, const juce::var& v)
                 if (f.existsAsFile() && f.getSize() < 8 * 1024 * 1024) emit ("importData", { { "data", f.loadFileAsString() } });
             });
     }
+    else if (id == "example") { if (! proc.playExample (v["id"].toString())) note ("This sound example could not be read."); }
     else if (id == "zoom") applyZoom ((int) v["z"]);
     else if (id == "uiError")
     {

@@ -1,10 +1,12 @@
 // ---------------------------------------------------------------- pont vers le plugin (absent de la version navigateur)
-// Le son vient du moteur natif. UI -> natif : hello, param{id,t}, gesture{id,on}, preset{name,dirty}, presetSave{name,values}, presetDelete{name}, exportPresets{data}, importPresets, zoom{z}, uiError{m}
+// Le son vient du moteur natif. UI -> natif : hello, param{id,t}, gesture{id,on}, preset{name,dirty}, presetSave{name,values}, presetDelete{name}, exportPresets{data}, importPresets, zoom{z}, example{id} (vide = stop), uiError{m}
 // natif -> UI : restore{values,preset,dirty,presets[texte des fichiers],zoom}, state{values}, st{l,r,tail,n,ev}, importData{data}
 (function(){
   var B=window.__JUCE__.backend,ready=false,quiet=false,inG=false,open={},saved={},emit=function(n,o){B.emitEvent(n,o||{});};
   var begin0=begin,end0=end,ui0=ui;
-  boot=function(){return Promise.resolve();};on=function(){};off=function(){};idle="Send some sound through diamondRain";
+  boot=function(){return Promise.resolve();};on=function(){};off=function(){};idle="Send some sound through diamondRain, or press Play example";
+  // exemples : joués par le moteur natif, à l'entrée de l'effet
+  startSrc=function(){playing=example();emit("example",{id:playing});};stopSrc=function(){emit("example",{id:""});};$("source").removeChild($("source").querySelector("[value=file]"));
   sendP=function(id,v){
     if(quiet||!ready)return;
     if(inG&&!open[id]){open[id]=1;emit("gesture",{id:id,on:true});}

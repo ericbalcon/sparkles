@@ -5,7 +5,7 @@ html,body{overflow:hidden;background:#0b0c0d}
 body{padding:0;height:100%}
 .rack{min-height:700px;position:absolute;left:0;top:0;width:1180px;max-width:none;margin:0;border-radius:0;border:0;-webkit-transform-origin:0 0;transform-origin:0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 .rail.l,.rail.r{border-radius:0}
-.keys,#play,#source,.file{display:none!important}
+.keys,.file{display:none!important}
 .bench{margin-top:12px;grid-template-columns:auto minmax(0,1fr);grid-gap:0 16px}
 #msg{grid-column:auto;align-self:center}
 #zoom{width:122px}

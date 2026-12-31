@@ -1,11 +1,11 @@
 // Niveau de chaque preset d'usine sur la même boucle, avec le vrai moteur WebAssembly.
 const fs=require("fs");const FACTORY=new Function(fs.readFileSync(process.env.PRESETS||"src/presets.js","utf8")+";return FACTORY")();
-const ids="length tone size predelay shimmer rate decay density height gravity facets rain width mix freeze level lowcut drift duck space glint pattern shift".split(" "),def=[5,.6,1,10,.25,14,1.2,.4,.5,0,.25,.6,1,.4,0,0,70,.15,0,0,0,0,3];
+const ids="length tone size predelay shimmer rate decay density height gravity facets rain width mix freeze level lowcut drift duck space glint pattern shift".split(" "),def=[5,.6,1,10,.25,14,1.2,.4,.5,0,.25,.6,1,.25,0,0,70,.15,0,0,0,0,3];
 const mod=new WebAssembly.Module(fs.readFileSync(process.env.WASM||"out/diamond.wasm")),sr=48000,N=sr*20,src=new Float32Array(N),ch=[[45,60,64,71],[41,57,60,67],[48,55,64,71],[43,59,62,69]];
 for(let k=0;k<48;k++){const f=440*2**((ch[(k/9|0)%4][k%4]+(k%9>3?12:0)-69)/12),s=k*sr/3|0;for(let i=0;i<sr*1.4&&s+i<N;i++){const t=i/sr,w=6.28318*f*t;src[s+i]+=.2*Math.exp(-5*t)*(1-Math.exp(-900*t))*(Math.sin(w)+.5*Math.exp(-6*t)*Math.sin(2*w)+.3*Math.exp(-14*t)*Math.sin(3*w));}}
 const db=(a,i,j)=>{let s=0;const n=j-i;for(;i<j;i++)s+=a[i]*a[i];return 10*Math.log10(s/n+1e-12)};
-function run(o){const x=new WebAssembly.Instance(mod,{env:{js_sin:Math.sin,js_cos:Math.cos,js_pow:Math.pow}}).exports;x.__wasm_call_ctors();x.init(sr);ids.slice(0,+process.env.NP||99).forEach((n,i)=>x.setp(i,n in o?o[n]:def[i]));
- const b=[0,1,2,3].map(i=>new Float32Array(x.memory.buffer,x.bufptr(i),128)),out=new Float32Array(N);let act=0;const t=process.hrtime.bigint();for(let i=0;i+128<=N;i+=128){b[0].set(src.subarray(i,i+128));b[1].set(src.subarray(i,i+128));x.run(128);out.set(b[2],i);act=Math.max(act,x.active());}
+function run(o,src0=src){const x=new WebAssembly.Instance(mod,{env:{js_sin:Math.sin,js_cos:Math.cos,js_pow:Math.pow}}).exports;x.__wasm_call_ctors();x.init(sr);ids.slice(0,+process.env.NP||99).forEach((n,i)=>x.setp(i,n in o?o[n]:def[i]));
+ const b=[0,1,2,3].map(i=>new Float32Array(x.memory.buffer,x.bufptr(i),128)),out=new Float32Array(N);let act=0;const t=process.hrtime.bigint();for(let i=0;i+128<=N;i+=128){b[0].set(src0.subarray(i,i+128));b[1].set(src0.subarray(i,i+128));x.run(128);out.set(b[2],i);act=Math.max(act,x.active());}
  return{out,act,cpu:Number(process.hrtime.bigint()-t)/1e9/20*100,n:x.evcount()};}
 module.exports={run,FACTORY,db,sr,N};
 
@@ -30,4 +30,4 @@ else if(require.main===module){console.log("source",db(src,0,16*sr).toFixed(1));
   const cen=pr[k].tim.reduce((a,v,b)=>[a[0]+10**(v/10)*b,a[1]+10**(v/10)],[0,0]);
   console.log(k.padEnd(16),"sortie",db(r.out,sr,16*sr).toFixed(1),"effet",db(w.out,sr,16*sr).toFixed(1),"crête",p.toFixed(2),"cpu",r.cpu.toFixed(1)+"%","centre",Math.round(63*2**(cen[0]/cen[1]/3))+" Hz","agitation",(pr[k].flux.reduce((a,b)=>a+b)/24).toFixed(1),"queue",pr[k].tail[1].toFixed(0),bad?"NaN!":"");}
  const K=Object.keys(pr);let all=[];for(let i=0;i<K.length;i++)for(let j=i+1;j<K.length;j++)all.push([dist(pr[K[i]],pr[K[j]]),K[i],K[j]]);all.sort((a,b)=>a[0]-b[0]);
- console.log("écart moyen",(all.reduce((s,v)=>s+v[0],0)/all.length).toFixed(1),"| plus proches :",all.slice(0,8).map(v=>v[0].toFixed(1)+" "+v[1]+"/"+v[2]).join("; "));}
+ console.log("écart moyen",(all.reduce((s,v)=>s+v[0],0)/all.length).toFixed(1),"| plus proches :",all.slice(0,+process.env.PAIRS||8).map(v=>v[0].toFixed(1)+" "+v[1]+"/"+v[2]).join("; "));}

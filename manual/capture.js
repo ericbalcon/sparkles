@@ -9,7 +9,7 @@ const box=async s=>{const r=await pg.locator(s).first().boundingBox();return r};
 const pad=(r,p)=>({x:r.x-p,y:r.y-p,width:r.width+2*p,height:r.height+2*p});
 const type=async(i,v)=>{await pg.evaluate(([i,v])=>{const k=document.getElementById("k-"+i);const el=k.parentNode.querySelector("button.val");el.click();const n=k.parentNode.querySelector("input.val");n.value=v;n.blur();},[i,String(v)]);};
 // ordre des flèches = ordre du menu
-const seq=[];for(let i=0;i<22;i++){seq.push(await pg.evaluate(()=>document.getElementById("preset").value.slice(2)));await pg.click("#next");}
+const seq=[];for(let i=0;i<58;i++){seq.push(await pg.evaluate(()=>document.getElementById("preset").value.slice(2)));await pg.click("#next");}
 const menu=await pg.evaluate(()=>[...document.querySelectorAll("#preset option")].map(o=>o.value.slice(2)));console.log("flèches = menu",JSON.stringify(seq)===JSON.stringify(menu),"retour",await pg.evaluate(()=>document.getElementById("preset").value));
 await pg.reload();await pg.waitForTimeout(700);
 await pg.click("#play");await pg.waitForTimeout(6600);
@@ -25,6 +25,6 @@ await shot("reverb",await box("section:nth-of-type(1)"));await shot("rain",await
 await shot("entete",pad(await box("header"),4));await shot("ecran",await box(".top .well"));
 await pg.click("#save");await pg.fill("#pname","My rain");await pg.waitForTimeout(200);await shot("save",pad(await box("#box"),8));await pg.click("#no");
 // les cinq motifs, même son, mêmes réglages
-await pg.evaluate(()=>{const s=document.getElementById("source");s.value="piano";s.dispatchEvent(new Event("change"));});await pg.selectOption("#k-glint","2");await type("rate",7);await type("density",45);await type("decay",.6);await type("height",.5);
+await pg.evaluate(()=>{const s=document.getElementById("source");s.value="piano2";s.dispatchEvent(new Event("change"));});await pg.selectOption("#k-glint","2");await type("rate",7);await type("density",45);await type("decay",.6);await type("height",.5);
 for(const[i,n]of["scatter","pulse","clusters","climb","fall"].entries()){await pg.selectOption("#k-pattern",String(i));await pg.waitForTimeout(6800);await shot("p-"+n,await box(".top .well"));}
 await b.close();srv.close();})().catch(e=>{console.log(e);process.exit(1)});

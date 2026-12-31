@@ -32,3 +32,7 @@ The interface uses Microsoft Edge WebView2, which is already installed on Window
 ## Your presets
 
 They are saved in `Documents/TripperMusic/diamondRain/Presets/`, one file per preset, and appear in every project.
+
+## Credits
+
+Piano in the sound examples: Salamander Grand Piano by Alexander Holm, licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), shortened and mixed.

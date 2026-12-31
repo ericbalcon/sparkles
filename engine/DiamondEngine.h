@@ -34,7 +34,7 @@ struct Params
     float facets = 0.25f;   // 0..1 : richesse du timbre
     float rain = 0.6f;      // 0..1 niveau de la pluie
     float width = 1.0f;     // 0..1
-    float mix = 0.4f;       // 0..1
+    float mix = 0.25f;      // 0..1
     float freeze = 0.0f;    // 0/1
     float level = 0.0f;     // -24..+6 dB, niveau de l'effet
     float lowcut = 70.0f;   // 20..1000 Hz

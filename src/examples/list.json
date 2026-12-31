@@ -1,0 +1,102 @@
+{
+ "harp1": {
+  "name": "Harp, rolling",
+  "group": "Harp",
+  "len": 541901
+ },
+ "harp2": {
+  "name": "Harp, slow waltz",
+  "group": "Harp",
+  "len": 486864
+ },
+ "harp3": {
+  "name": "Harp, cascades",
+  "group": "Harp",
+  "len": 536256
+ },
+ "piano1": {
+  "name": "Piano, night",
+  "group": "Piano",
+  "len": 557424
+ },
+ "piano2": {
+  "name": "Piano, flowing",
+  "group": "Piano",
+  "len": 558835
+ },
+ "piano3": {
+  "name": "Piano, minimal",
+  "group": "Piano",
+  "len": 613565
+ },
+ "pluck1": {
+  "name": "Pluck, analog",
+  "group": "Plucks",
+  "len": 694033
+ },
+ "pluck2": {
+  "name": "Pluck, glass",
+  "group": "Plucks",
+  "len": 601171
+ },
+ "pluck3": {
+  "name": "Pluck, night drive",
+  "group": "Plucks",
+  "len": 729931
+ },
+ "pluck4": {
+  "name": "Pluck and harp",
+  "group": "Plucks",
+  "len": 814154
+ },
+ "box": {
+  "name": "Music box",
+  "group": "Plucks",
+  "len": 444528
+ },
+ "kalimba": {
+  "name": "Kalimba",
+  "group": "Plucks",
+  "len": 349272
+ },
+ "guitar": {
+  "name": "Nylon guitar",
+  "group": "Strings and mallets",
+  "len": 536256
+ },
+ "pizz": {
+  "name": "Pizzicato strings",
+  "group": "Strings and mallets",
+  "len": 445939
+ },
+ "marimba": {
+  "name": "Marimba",
+  "group": "Strings and mallets",
+  "len": 601171
+ },
+ "duo": {
+  "name": "Piano and harp",
+  "group": "Strings and mallets",
+  "len": 698544
+ },
+ "ep": {
+  "name": "Electric piano",
+  "group": "Chords and drums",
+  "len": 479808
+ },
+ "pad": {
+  "name": "Soft pad",
+  "group": "Chords and drums",
+  "len": 564480
+ },
+ "drums": {
+  "name": "Drum groove",
+  "group": "Chords and drums",
+  "len": 450383
+ },
+ "single": {
+  "name": "Single notes, long gaps",
+  "group": "Chords and drums",
+  "len": 617400
+ }
+}
