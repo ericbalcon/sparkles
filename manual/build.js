@@ -105,7 +105,7 @@ const html=`<!DOCTYPE html><html lang=en><head><meta charset=utf-8><title>diamon
 <meta name=viewport content="width=device-width,initial-scale=1">
 <link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Michroma&family=Saira+Semi+Condensed:wght@600&display=swap">
 <style>${fs.readFileSync("manual/style.css","utf8")}</style></head><body>
-<header class=cover><div class=w1><div class=brand>${logo}<h1>diamondRain</h1></div><p class=sub>User manual</p><img class=hero src="img/facade.jpg" alt="diamondRain panel during playback"><p class=by>Spectral reverb by Eric Tripper. Version 1.0, AU and VST3.</p></div></header>
+<header class=cover><div class=w1><div class=brand>${logo}<h1>diamondRain</h1></div><p class=sub>User manual</p><img class=hero src="img/facade.jpg" alt="diamondRain panel during playback"><p class=by>Spectral reverb by Eric Tripper. Version 1.1, AU and VST3.</p></div></header>
 <nav class=scroll aria-label=Chapters>${CH.map(c=>`<a href="#${c[0]}">${c[1]}</a>`).join("")}</nav>
 <div class=toc><h2>Contents</h2>${CH.map(c=>`<p><a href="#${c[0]}">${c[1]}</a><i></i><span>${PG[c[0]]||""}</span></p>`).join("")}</div>
 <main>${CH.map(c=>`<section id=${c[0]}><h2>${c[1]}</h2>${c[2]}</section>`).join("\n")}</main></body></html>`;
