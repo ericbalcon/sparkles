@@ -1,0 +1,3 @@
+(function(){function s(m){try{window.__JUCE__.backend.emitEvent("uiError",{m:String(m)});}catch(e){}
+var d=document.getElementById("uierr");if(!d&&document.body){d=document.createElement("div");d.id="uierr";d.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:99;background:#a01010;color:#fff;font:13px sans-serif;padding:6px 10px";document.body.appendChild(d);}if(d)d.textContent=String(m);}
+window.onerror=function(m,u,l,c){if(String(m).indexOf("ResizeObserver")>=0)return;s(m+" ("+l+":"+c+")");};window.addEventListener("unhandledrejection",function(e){s("promise: "+(e.reason&&e.reason.message||e.reason));});})();

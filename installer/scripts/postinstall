@@ -1,0 +1,16 @@
+#!/bin/bash
+# diamondRain : après installation, retire les anciennes copies manuelles et relance le registre AU.
+# Ne jamais effacer les caches Audio Unit : Logic réanalyserait tous les plugins. On incrémente VERSION à la place.
+CONSOLE_USER=$(stat -f%Su /dev/console 2>/dev/null)
+if [ -n "$CONSOLE_USER" ] && [ "$CONSOLE_USER" != "root" ]; then
+  HOME_DIR=$(dscl . -read "/Users/$CONSOLE_USER" NFSHomeDirectory 2>/dev/null | awk '{print $2}')
+  if [ -n "$HOME_DIR" ]; then
+    # d'anciennes copies dans ~/Library masquent la nouvelle version
+    rm -rf "$HOME_DIR/Library/Audio/Plug-Ins/Components/diamondRain.component"
+    rm -rf "$HOME_DIR/Library/Audio/Plug-Ins/VST3/diamondRain.vst3"
+  fi
+fi
+xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/Components/diamondRain.component" 2>/dev/null
+xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/diamondRain.vst3" 2>/dev/null
+killall -9 AudioComponentRegistrar 2>/dev/null
+exit 0

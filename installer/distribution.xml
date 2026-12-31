@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>diamondRain</title>
+    <organization>com.erictripper</organization>
+    <options customize="allow" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+    <allowed-os-versions>
+        <os-version min="10.13"/>
+    </allowed-os-versions>
+    <domains enable_localSystem="true"/>
+    <choices-outline>
+        <line choice="au"/>
+        <line choice="vst3"/>
+    </choices-outline>
+    <choice id="au" title="Audio Unit (Logic, GarageBand…)">
+        <pkg-ref id="com.erictripper.diamondrain.au"/>
+    </choice>
+    <choice id="vst3" title="VST3">
+        <pkg-ref id="com.erictripper.diamondrain.vst3"/>
+    </choice>
+    <pkg-ref id="com.erictripper.diamondrain.au">diamondRain-AU.pkg</pkg-ref>
+    <pkg-ref id="com.erictripper.diamondrain.vst3">diamondRain-VST3.pkg</pkg-ref>
+</installer-gui-script>
