@@ -104,7 +104,12 @@ jobs:
         run: ./plugin/build/HostTest_artefacts/Release/HostTest /Library/Audio/Plug-Ins/VST3/diamondRain.vst3
 
       - name: Open the interface (screenshot, no page error)
-        run: ./plugin/build/HostTest_artefacts/Release/HostTest /Library/Audio/Plug-Ins/VST3/diamondRain.vst3 --editor "$PWD/interface.png"
+        run: |
+          ./plugin/build/HostTest_artefacts/Release/HostTest /Library/Audio/Plug-Ins/VST3/diamondRain.vst3 --editor "$PWD/interface.png"
+          # petite copie dans le journal : l'artefact n'est pas toujours téléchargeable
+          sips -s format jpeg -s formatOptions 45 --resampleWidth 1000 interface.png --out interface.jpg >/dev/null
+          echo "JPEG $(base64 -i interface.jpg | tr -d '\n' | fold -w 4000 | sed 's/^/IMG:/' | tr '\n' ' ' | wc -c)"
+          base64 -i interface.jpg | tr -d '\n' | fold -w 4000 | sed 's/^/IMG:/'
 
       - uses: actions/upload-artifact@v4
         if: always()

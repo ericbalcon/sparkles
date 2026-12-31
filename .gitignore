@@ -1,4 +1,4 @@
-out/
+/out/
 plugin/build*/
 plugin/Resources/ui.html
 manual/out/index.html
