@@ -1,7 +1,8 @@
 // diamondRain: moteur DSP original. Un seul code source pour le navigateur (WebAssembly) et le plugin (C++17).
 //   entrée -> coupe-bas -> pré-délai -> diffusion -> réseau de 8 retards (FDN) -> queue
 //   queue -> transposition (-12, +5, +7, +12, +19) -> réinjection (shimmer)
-//   queue -> FFT -> pics spectraux -> motif rythmique -> éclats (8 timbres) = la pluie
+//   queue -> FFT -> pics spectraux -> motif -> lueurs (8 timbres, montée douce) -> voile (4 diffuseurs + 8 retards) = la pluie
+//   Les lueurs n'ont pas d'attaque et ne sortent jamais en direct : on entend une reverb qui scintille, pas un second instrument.
 // Aucune allocation ni verrou dans process(). L'objet est gros (~5 Mo) : le créer sur le tas.
 #pragma once
 #ifdef __wasm__
@@ -68,13 +69,13 @@ struct GlintDef { int parts; float ratio[5], amp[5], dec[5]; float decMul, atkMs
 inline const GlintDef& glintDef(int i)
 {
     static const GlintDef d[kGlints] = {
-        { 3, { 1, 2.756f, 5.404f }, { 1, .5f, .3f }, { 1, .28f, .12f }, 1, 2.5f, 0, 220, 11000, 0, 0, 0, 0, 1.0f },
-        { 5, { 1, .5f, 1.19f, 2.0f, 2.74f }, { 1, .9f, .8f, .7f, .6f }, { 1, 1.5f, .8f, .55f, .3f }, 1.5f, 1.5f, 0, 160, 3500, 0, 0, 0, 0, .8f },
-        { 5, { 1, 2.002f, 3.006f, 4.014f, 5.03f }, { 1, 1.1f, .9f, .7f, .55f }, { 1, .6f, .4f, .28f, .2f }, .7f, .8f, 0, 82, 2600, 0, 0, 0, 0, .9f },
+        { 3, { 1, 2.003f, 4.01f }, { 1, .5f, .3f }, { 1, .6f, .4f }, 1, 60, .25f, 220, 11000, 0, 0, 0, 0, 1.0f },
+        { 5, { 1, .5f, 1.5f, 2.0f, 3.0f }, { 1, .9f, .5f, .7f, .5f }, { 1, 1.5f, .8f, .7f, .5f }, 1.5f, 70, .2f, 160, 3500, 0, 0, 0, 0, .8f },
+        { 5, { 1, 2.002f, 3.006f, 4.014f, 5.03f }, { 1, 1.1f, .9f, .7f, .55f }, { 1, .7f, .5f, .4f, .3f }, .8f, 50, .2f, 82, 2600, 0, 0, 0, 0, .9f },
         { 3, { 1, 1.006f, 2.0f }, { 1, .8f, .35f }, { 1, 1, .8f }, 1.3f, 20, .45f, 110, 5000, .85f, 90, 0, 0, 1.8f },
         { 1, { 1 }, { 1 }, { 1 }, 1, 0, 0, 60, 12000, 0, 0, 0, 0, 1.0f },
-        { 2, { 1, 2.01f }, { 1, .25f }, { 1, .5f }, .16f, .8f, 0, 260, 2400, 0, 0, 0, -1.1f, 1.8f },
-        { 2, { 1, 1.63f }, { 1, .7f }, { 1, .7f }, .022f, .15f, 0, 900, 9000, 1, 2600, 0, 0, 3.2f },
+        { 2, { 1, 2.01f }, { 1, .25f }, { 1, .5f }, .35f, 50, .3f, 260, 2400, 0, 0, 0, -.12f, .9f },
+        { 2, { 1, 1.63f }, { 1, .7f }, { 1, .7f }, .12f, 30, .3f, 900, 9000, 1, 2600, 0, 0, 1.5f },
         { 5, { 1, 2, 3, 4, 5 }, { 1, 1, 1, 1, 1 }, { 1, 1, .95f, .9f, .85f }, 1.6f, 60, .5f, 110, 700, .12f, 14, .16f, 0, 1.1f } };
     return d[i < 0 ? 0 : (i >= kGlints ? kGlints - 1 : i)];
 }
@@ -128,6 +129,9 @@ public:
         for (int i = 0; i < kLines; ++i) { lp[i] = 0; fb[i] = 0; lfo[i] = (float)i / kLines; len[i] = baseLen(i, p.size); }
         for (int c = 0; c < 2; ++c) { hp1[c] = hp2[c] = tl[c] = shim[c] = 0; shHp[c] = 0; hLp[c] = 0; }
         for (auto& d : drops) d.on = false;
+        for (auto& c : vAp) for (auto& a : c) a.clear();
+        for (auto& l : vLine) l.clear();
+        for (auto& v : vLp) v = 0;
         for (int i = 0; i < kMaxFFT; ++i) ring[i] = 0;
         ringW = hopCount = 0; numPeaks = 0; peakMax = 0; nextDrop = 0; rainPow = 0; rainGain = 1; rainPk = 0; energy = 0; safety = 1; phase = 0;
         bloomTaps();
@@ -197,7 +201,7 @@ private:
         auto sm = [k](float& s, float t){ s += (t - s) * k; };
         const float oMix = sMix, oIn = sIn, oShim = sShim, oRain = sRain, oWidth = sWidth;
         sm(sMix, p.mix); sm(sIn, frz ? 0.0f : mpow(norm, 0.75f)); sm(sShim, frz ? 0.0f : 0.92f * p.shimmer * norm);
-        sm(sRain, 2.2f * p.rain * p.rain * rainGain); sm(sWidth, p.width); const float oLev = sLev; sm(sLev, mpow(10.0f, p.level / 20)); sm(sFrz, frz ? 1.0f : 0.0f);
+        sm(sRain, 1.0f * p.rain * p.rain * rainGain); sm(sWidth, p.width); const float oLev = sLev; sm(sLev, mpow(10.0f, p.level / 20)); sm(sFrz, frz ? 1.0f : 0.0f);
         const float lpA = 1 - mpow(2.718282f, -2 * kPi * sp.xover / sr);
         const float hpA = 1 - mpow(2.718282f, -2 * kPi * clampf(p.lowcut, 10, 2000) / sr);
         const float shA = 1 - mpow(2.718282f, -2 * kPi * 200 / sr);
@@ -360,6 +364,40 @@ private:
         return v;
     }
 
+    // ---- le voile : la pluie traverse sa propre reverb, séparée du réseau principal (sinon elle se nourrirait d'elle-même)
+    void veil(float* L, float* R, int n)
+    {
+        static const float am[2][4] = { { 7.13f, 16.71f, 29.37f, 47.91f }, { 8.27f, 14.93f, 31.79f, 44.53f } };
+        static const float vm[kLines] = { 29.77f, 34.61f, 39.43f, 45.19f, 51.07f, 56.83f, 62.39f, 69.31f };
+        const float T60 = clampf(p.length, 0.9f, 12.0f), hf = clampf(0.25f + 0.6f * p.tone, 0.2f, 0.85f);
+        if (T60 != vT || hf != vH || sr != vS)
+        {
+            vT = T60; vH = hf; vS = sr;
+            for (int i = 0; i < kLines; ++i) { vLen[i] = (int)(vm[i] * 0.001f * sr); vLo[i] = mpow(10.0f, -3 * vm[i] * 0.001f / T60); vHi[i] = mpow(10.0f, -3 * vm[i] * 0.001f / (T60 * hf)); }
+            for (int c = 0; c < 2; ++c) for (int d = 0; d < 4; ++d) vApD[c][d] = (int)(am[c][d] * 0.001f * sr);
+            vIn = msqrt(1 - vLo[4] * vLo[4]); vA = 1 - mpow(2.718282f, -2 * kPi * 4500 / sr);
+        }
+        for (int s = 0; s < n; ++s)
+        {
+            float x[2] = { L[s], R[s] };
+            for (int c = 0; c < 2; ++c)
+            {
+                float v = x[c];
+                for (int d = 0; d < 4; ++d) { const float z = vAp[c][d].at(vApD[c][d] - 1), w = v - 0.68f * z; vAp[c][d].push(w); v = z + 0.68f * w; }
+                x[c] = v * vIn;
+            }
+            float o[kLines], sum = 0;
+            for (int i = 0; i < kLines; ++i)
+            {
+                const float y = vLine[i].at(vLen[i] - 1); vLp[i] += vA * (y - vLp[i]);
+                o[i] = vHi[i] * y + (vLo[i] - vHi[i]) * vLp[i]; sum += o[i];
+            }
+            sum *= 2.0f / kLines;
+            for (int i = 0; i < kLines; ++i) vLine[i].push(o[i] - sum + (i & 1 ? x[1] : x[0]) * ((i >> 1) & 1 ? -0.5f : 0.5f));
+            L[s] = (o[0] - o[2] + o[4] - o[6]) * 0.7f; R[s] = (o[1] - o[3] + o[5] - o[7]) * 0.7f;
+        }
+    }
+
     // ---- la pluie
     void rainBlock(float* L, float* R, int n)
     {
@@ -404,7 +442,7 @@ private:
                     float nr = re * o.cr - im * o.ci; im = re * o.ci + im * o.cr; re = nr;
                     if (at >= 1) a *= o.dec; at += d.atkInc; if (at > 1) at = 1;
                     dg -= dgs; if (dg < 0) dg = 0;
-                    float v = im * a * at * dg; if (d.nMix > 0) v *= nz[s];
+                    float v = im * a * (at * at * (3 - 2 * at)) * dg; if (d.nMix > 0) v *= nz[s];
                     L[s] += v * d.gl; R[s] += v * d.gr;
                 }
                 float mag = 1.5f - 0.5f * (re * re + im * im);         // garde l'oscillateur à l'amplitude 1
@@ -420,6 +458,7 @@ private:
         rainPow += (pw / (2 * n) - rainPow) * clampf(n / (0.12f * sr), 0, 1);
         const float lvl = msqrt(rainPow); rainGain = lvl > 0.16f ? mpow(0.16f / lvl, 0.85f) : 1.0f;
         if (active > kMaxActive && wi >= 0) drops[wi].dying = true;
+        veil(L, R, n);
     }
 
     float interval()
@@ -471,7 +510,7 @@ private:
         }
         const float rel = peakA[k] / peakMax;
         const float dMul = clampf(p.decay * G.decMul, 0.004f, 20);
-        const float overlap = clampf(p.rate * dMul * 0.35f, 0, (float)kMaxActive);
+        const float overlap = clampf(p.rate * (dMul * 0.35f + 0.5f * (G.atkMs * 0.001f + G.atkFrac * dMul)), 0, (float)kMaxActive);
         float a = peakMax * mpow(rel, 0.55f) * mpow(700.0f / (f + 200), 0.22f) * (pat == Scatter || pat == Clusters ? 0.35f + 0.65f * rnd() : 0.8f + 0.2f * rnd());
         a *= 11.0f / msqrt(1 + 0.6f * overlap) * G.gain;
         const float dcy = clampf(dMul * (0.7f + 0.6f * rnd()) * mpow(1500.0f / (f + 300), 0.18f), 0.004f, 20);
@@ -484,7 +523,7 @@ private:
             d->grain = true; const bool rev = p.gravity < 0 && rnd() < -p.gravity;
             float speed = f / peakF[k]; while (speed > 2.01f) speed *= 0.5f; while (speed < 0.49f) speed *= 2;   // une octave au plus : au-delà, voix de dessin animé et repliement
             f = peakF[k] * speed;
-            d->gLen = clampf(dcy * 0.45f, 0.12f, 0.7f) * sr; if (d->gLen * (speed + 1) > kHist * 0.9f) d->gLen = kHist * 0.9f / (speed + 1);
+            d->gLen = clampf(dcy * 0.45f, 0.25f, 0.7f) * sr; if (d->gLen * (speed + 1) > kHist * 0.9f) d->gLen = kHist * 0.9f / (speed + 1);
             d->gStep = rev ? 1 + speed : 1 - speed;                       // variation du retard à chaque échantillon
             d->gPos = (rev || speed < 1 ? 8 : d->gLen * (speed - 1) + 8) + rnd() * 0.04f * sr;
             const float ov = clampf(p.rate * d->gLen / sr, 0, 64);
@@ -560,8 +599,9 @@ private:
         numPeaks = n; peakMax = mx;
     }
 
+    Line<16384> vAp[2][4]; Line<16384> vLine[kLines]; float vLp[kLines], vLo[kLines], vHi[kLines], vIn = 1, vA = 1, vT = -1, vH = -1, vS = -1; int vLen[kLines], vApD[2][4];
     Params p; float sr = 48000; bool snap = true;
-    static constexpr int kLineLen = 131072, kHist = 262144, kTaps = 20, kAp = 48, kApLen = 32;
+    static constexpr int kLineLen = 131072, kHist = 262144, kTaps = 56, kAp = 48, kApLen = 32;
     Line<kLineLen> line[kLines]; Line<262144> pre[2]; Line<kHist> hist;
     int space = 0, apW = 0, burst = 0, cBaseSpace = -1; float swap = 1, env = 0, sDuck = 1, arpF = 0;
     float bT[2][kTaps], bG[2][kTaps], apX[2][kAp * kApLen]; Line<32768> pitch[2]; Line<4096> diff[2][4];
