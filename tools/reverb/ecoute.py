@@ -1,7 +1,7 @@
 from an import *
 OUT='/mnt/project-files/diamondRain/reverb-pure';os.makedirs(OUT,exist_ok=True)
 def scene(src,name,play,L):
-    d0=np.fromfile(src+'.f32','<f4').reshape(-1,2);a=int(play*SR);P=[];t=0
+    d0=np.fromfile(src+'.f32','<f4').reshape(-1,2).copy();d0[:384]*=(.5-.5*np.cos(np.linspace(0,np.pi,384)))[:,None];src='/tmp/'+src;d0.astype('<f4').tofile(src+'.f32');a=int(play*SR);P=[];t=0
     for lab,tail,P0 in [('brut',.5,None)]+L:
         n=play+tail;d=np.resize(d0,(int(n*SR),2)).copy();d[a:a+2400]*=np.linspace(1,0,2400)[:,None];d[a+2400:]=0;y=d
         if P0:
